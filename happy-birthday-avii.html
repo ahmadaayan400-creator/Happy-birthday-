@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Happy Birthday, Avii!</title>
+<meta name="claude:search" content="An interactive birthday surprise page for Avii. Open the surprise, blow out the cake candles, read a letter, browse photo memories and open a mystery gift, with music and confetti on a lavender night sky.">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,800;1,9..144,500&family=Nunito:wght@400;700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--ink:#fff5fd;--soft:#e5cdf5;--pink:#ff8fca;--lav:#b79cff;--deep:#24104a;--plum:#5a2378;--gold:#ffd98a;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box;margin:0;padding:0}
+html{scroll-behavior:smooth}
+body{font-family:Nunito,system-ui,sans-serif;color:var(--ink);background:linear-gradient(180deg,#1b0b3b,#4a1d6e 30%,#8a3d8f 52%,#3b1a66 75%,#1b0b3b);text-align:center;line-height:1.6;overflow-x:hidden}
+canvas,#sky{position:fixed;inset:0;width:100%;height:100%;pointer-events:none}
+canvas{z-index:30}
+#sky i{position:absolute;font-style:normal;animation:tw 3s ease-in-out infinite}
+#sky b{position:absolute;bottom:-90px;font-weight:400;animation:up linear infinite;opacity:.75}
+@keyframes tw{50%{opacity:.15;transform:scale(.5)}}
+@keyframes up{to{transform:translateY(-120vh) rotate(20deg)}}
+section{position:relative;min-height:100vh;display:flex;flex-direction:column;align-items:center;justify-content:center;padding:64px 20px;gap:22px}
+h1,h2{font-family:Fraunces,Georgia,serif;line-height:1.1}
+h1{font-size:clamp(3rem,13vw,7.5rem);font-weight:800;text-shadow:0 0 28px #ff8fcacc}
+h2{font-size:clamp(2rem,7vw,3.2rem);font-weight:500}
+h1 span{display:inline-block;animation:bob 2.4s ease-in-out infinite}
+@keyframes bob{50%{transform:translateY(-10px)}}
+p{color:var(--soft);max-width:34rem;font-size:1.1rem}
+.glass{background:#ffffff17;border:1px solid #ffffff3d;border-radius:28px;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);box-shadow:0 20px 60px #12042e66,inset 0 1px 0 #fff4}
+button{font:700 1.05rem Nunito,system-ui,sans-serif;cursor:pointer;border:0;color:var(--deep);background:linear-gradient(100deg,var(--pink),var(--gold),var(--lav),var(--pink));background-size:300%;border-radius:99px;padding:15px 30px;animation:shine 5s linear infinite;box-shadow:0 0 30px #ff8fca88}
+button:focus-visible{outline:3px solid #fff;outline-offset:4px}
+@keyframes shine{to{background-position:300%}}
+#welcome{position:fixed;inset:0;z-index:20;min-height:0;background:radial-gradient(circle at 50% 40%,#6a2c8fee,#1b0b3b 75%);transition:opacity 1s,transform 1s,visibility 1s}
+#welcome.gone{opacity:0;transform:scale(1.25);visibility:hidden}
+#music{position:fixed;right:14px;bottom:calc(14px + env(safe-area-inset-bottom,0px));z-index:25;padding:11px 18px;font-size:.95rem}
+.cake{position:relative;width:250px;height:215px;margin-top:10px;background:none;animation:none;box-shadow:none;padding:0;border-radius:0}
+.tier{position:absolute;left:50%;translate:-50%;border-radius:18px 18px 10px 10px;background:linear-gradient(#fff0fa 0 16px,transparent 16px),radial-gradient(circle at 50% 16px,#fff0fa 11px,transparent 12px) 0 0/34px 100%,linear-gradient(var(--c),var(--d))}
+.c{position:absolute;bottom:152px;width:10px;height:44px;border-radius:4px;background:repeating-linear-gradient(45deg,#fff 0 5px,var(--pink) 5px 10px)}
+.c::after{content:"";position:absolute;left:-3px;top:-24px;width:16px;height:23px;border-radius:50% 50% 50% 50%/65% 65% 35% 35%;background:radial-gradient(circle at 50% 70%,#fff,var(--gold) 45%,#ff7a59);box-shadow:0 0 26px 10px #ffd98a88;animation:fl .35s ease-in-out infinite alternate}
+@keyframes fl{to{transform:scale(.85,1.12) rotate(4deg)}}
+.out .c::after{display:none}
+#letterBox{width:min(620px,100%);padding:36px 26px;text-align:left;font:italic 500 1.15rem/1.8 Fraunces,Georgia,serif}
+#letterBox p{font:inherit;color:var(--ink);margin-bottom:16px;opacity:0;transform:translateY(14px);transition:.9s}
+#letterBox.on p{opacity:1;transform:none}
+.gallery{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:16px;width:min(820px,100%)}
+figure{padding:10px 10px 8px;border-radius:18px;background:#fff5fd;color:var(--deep);rotate:-3deg;transition:.4s;cursor:pointer;box-shadow:0 14px 30px #12042e80}
+figure:nth-child(even){rotate:3deg}
+figure:hover,figure:focus-visible{rotate:0deg;scale:1.06}
+.ph{aspect-ratio:4/5;border-radius:10px;display:grid;place-items:center;font-size:3.6rem;background-size:cover;background-position:center}
+figcaption{font:italic 500 1rem Fraunces,Georgia,serif;padding-top:6px}
+#view{border:0;background:none;margin:auto;width:min(420px,90vw);overflow:visible}
+#view::backdrop{background:#12042ee6}
+#view figure{rotate:0deg;scale:1;animation:pop .5s}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+#gift{background:none;animation:wig 2s infinite;box-shadow:none;font-size:9rem;line-height:1.2;filter:drop-shadow(0 0 30px var(--pink))}
+@keyframes wig{0%,70%,100%{rotate:0deg}75%,85%{rotate:-9deg}80%,90%{rotate:9deg}}
+#reveal{padding:28px;font:800 1.6rem/1.4 Fraunces,Georgia,serif;animation:pop .8s cubic-bezier(.2,1.6,.4,1)}
+[hidden]{display:none!important}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+</style>
+</head>
+<body>
+<div id="sky" aria-hidden="true"></div>
+<canvas id="fx" aria-hidden="true"></canvas>
+
+<section id="welcome">
+  <h1>Hey Avii! ✨</h1>
+  <p>Someone special has a little surprise for you...</p>
+  <button id="open">Open Your Surprise 🎁</button>
+</section>
+<button id="music" aria-pressed="false">▶ Play music</button>
+
+<main>
+<section id="party">
+  <h1 id="hb">HAPPY BIRTHDAY AVII!</h1>
+  <h2>Today is all about YOU!</h2>
+  <button class="cake" id="cake" aria-label="Blow out the candles">
+    <span class="c" style="left:88px"></span><span class="c" style="left:120px"></span><span class="c" style="left:152px"></span>
+    <span class="tier" style="bottom:86px;width:150px;height:68px;--c:#ff9fd2;--d:#e0609f"></span>
+    <span class="tier" style="bottom:8px;width:240px;height:84px;--c:#c3a8ff;--d:#8a63d9"></span>
+  </button>
+  <p id="wish" aria-live="polite">Close your eyes, make a wish, then tap the cake.</p>
+  <button data-go="letter">Read your letter 💌</button>
+</section>
+
+<section id="letter">
+  <h2>A letter for you</h2>
+  <div class="glass" id="letterBox">
+    <p>Dear Avii,</p>
+    <p>Some people make the world a little more beautiful just by being in it, and you're one of them. May your day be filled with endless happiness, beautiful memories, lots of smiles and everything your heart wishes for.</p>
+    <p>Keep shining and never stop being amazing!</p>
+    <p>Happy Birthday, Avii! ❤️</p>
+  </div>
+  <button data-go="memories">See the memories 📸</button>
+</section>
+
+<section id="memories">
+  <h2>Little moments, big smiles</h2>
+  <div class="gallery" id="gallery"></div>
+  <p>Tap a photo to see it up close.</p>
+  <button data-go="surprise">One more surprise 🎀</button>
+</section>
+
+<section id="surprise">
+  <h2>A mystery gift for you</h2>
+  <button id="gift" aria-label="Open the gift">🎁</button>
+  <div id="reveal" class="glass" hidden>You deserve all the happiness in the world, Avii! 💗</div>
+  <button data-go="final">The last page 🌙</button>
+</section>
+
+<section id="final">
+  <h1 style="font-size:clamp(2.4rem,9vw,5rem)">Once Again, Happy Birthday Avii! 🎂</h1>
+  <h2>Stay Happy, Stay Blessed &amp; Keep Smiling!</h2>
+  <button id="again">Celebrate again 🎆</button>
+</section>
+</main>
+<dialog id="view"></dialog>
+
+<script>
+// ADD YOUR PHOTOS: put an image link or data: URI in src
+const photos=[
+ {src:"",icon:"🌸",text:"That lovely smile"},
+ {src:"",icon:"🦋",text:"Golden days"},
+ {src:"",icon:"🌙",text:"Silly moments"},
+ {src:"",icon:"💜",text:"Forever favourite"}
+];
+const $=s=>document.querySelector(s), rnd=(a,b)=>a+Math.random()*(b-a);
+const calm=matchMedia('(prefers-reduced-motion:reduce)').matches;
+
+for(let i=0;i<70;i++){const s=document.createElement('i');s.textContent=i%6?'·':'✦';s.style.cssText=`left:${rnd(0,100)}%;top:${rnd(0,100)}%;font-size:${rnd(12,26)}px;color:#ffe9b8;text-shadow:0 0 8px #fff;animation-delay:${rnd(0,3)}s`;$('#sky').append(s)}
+['🎈','💗','🎈','💜','🎈','✨','💖','🎈','💕','🎈'].forEach((e,i)=>{const b=document.createElement('b');b.textContent=e;b.style.cssText=`left:${i*10+rnd(0,5)}%;font-size:${e=='🎈'?rnd(34,54):rnd(16,28)}px;animation-duration:${rnd(11,20)}s;animation-delay:-${rnd(0,20)}s`;$('#sky').append(b)});
+
+const cv=$('#fx'),cx=cv.getContext('2d');let bits=[],running=false;
+function size(){cv.width=innerWidth;cv.height=innerHeight}size();addEventListener('resize',size);
+function burst(x,y,n=90){if(calm)return;const h=rnd(0,360);for(let i=0;i<n;i++){const a=rnd(0,6.3),v=rnd(1,8);bits.push({x,y,vx:Math.cos(a)*v,vy:Math.sin(a)*v-2,l:rnd(60,120),c:`hsl(${i%3?h:rnd(260,340)},100%,75%)`,s:rnd(3,8)})}if(!running){running=true;draw()}}
+function draw(){cx.clearRect(0,0,cv.width,cv.height);bits=bits.filter(p=>p.l-->0);for(const p of bits){p.x+=p.vx;p.y+=p.vy;p.vx*=.97;p.vy=p.vy*.97+.13;cx.globalAlpha=Math.min(1,p.l/40);cx.fillStyle=p.c;cx.fillRect(p.x,p.y,p.s,p.s*Math.abs(Math.sin(p.l/7))+1)}if(bits.length)requestAnimationFrame(draw);else running=false}
+function fireworks(n=6){for(let i=0;i<n;i++)setTimeout(()=>burst(rnd(.15,.85)*innerWidth,rnd(.1,.55)*innerHeight),i*450)}
+
+// Music box version of the Happy Birthday tune, made in the browser
+const tune=[[392,.75],[392,.25],[440,1],[392,1],[523,1],[494,2],[392,.75],[392,.25],[440,1],[392,1],[587,1],[523,2],[392,.75],[392,.25],[784,1],[659,1],[523,1],[494,1],[440,2],[698,.75],[698,.25],[659,1],[523,1],[587,1],[523,3]];
+let ac,timer,playing=false;
+function song(){let t=ac.currentTime+.1;for(const [f,d] of tune){[1,2].forEach(m=>{const o=ac.createOscillator(),g=ac.createGain();o.frequency.value=f*m;o.type=m==1?'triangle':'sine';g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16/m/m,t+.02);g.gain.exponentialRampToValueAtTime(.0001,t+d*.5+.5);o.connect(g).connect(ac.master);o.start(t);o.stop(t+d*.5+.6)});t+=d*.5}timer=setTimeout(song,(t-ac.currentTime+1.5)*1000)}
+function setMusic(on){clearTimeout(timer);if(ac){ac.close();ac=null}playing=false;if(on){try{ac=new(window.AudioContext||window.webkitAudioContext)();ac.resume();ac.master=ac.createGain();ac.master.connect(ac.destination);song();playing=true}catch(e){}}$('#music').textContent=playing?'⏸ Pause music':'▶ Play music';$('#music').setAttribute('aria-pressed',playing)}
+$('#music').onclick=()=>setMusic(!playing);
+
+document.body.style.overflow='hidden';
+document.querySelectorAll('main,#music').forEach(e=>e.id=='music'||(e.inert=true));
+$('#open').onclick=()=>{scrollTo(0,0);$('#welcome').classList.add('gone');document.body.style.overflow='';$('main').inert=false;setMusic(true);fireworks(8)};
+$('#hb').innerHTML=$('#hb').textContent.split(' ').map((w,i)=>`<span style="animation-delay:${i*.2}s">${w}</span>`).join(' ');
+document.querySelectorAll('[data-go]').forEach(b=>b.onclick=()=>$('#'+b.dataset.go).scrollIntoView());
+
+$('#cake').onclick=()=>{const out=$('#cake').classList.toggle('out');$('#wish').textContent=out?'Your wish is on its way, Avii ✨ Tap again to relight.':'Close your eyes, make a wish, then tap the cake.';if(out)fireworks()};
+
+new IntersectionObserver(([e])=>{if(e.isIntersecting){$('#letterBox').classList.add('on')}},{threshold:.3}).observe($('#letterBox'));
+document.querySelectorAll('#letterBox p').forEach((p,i)=>p.style.transitionDelay=i*.7+'s');
+
+photos.forEach((p,i)=>{const f=document.createElement('figure');f.tabIndex=0;f.innerHTML=`<div class="ph">${p.src?'':p.icon}</div><figcaption>${p.text}</figcaption>`;const d=f.firstChild;d.style.backgroundImage=p.src?`url("${p.src}")`:`linear-gradient(${135+i*40}deg,#ffc2e2,#b79cff)`;f.onclick=()=>{const c=f.cloneNode(true);c.onclick=()=>$('#view').close();$('#view').replaceChildren(c);$('#view').showModal()};f.onkeydown=e=>{if(e.key=='Enter')f.click()};$('#gallery').append(f)});
+$('#view').onclick=()=>$('#view').close();
+
+$('#gift').onclick=()=>{const r=$('#gift').getBoundingClientRect();for(let i=0;i<3;i++)setTimeout(()=>burst(r.x+r.width/2,r.y+r.height/2,110),i*250);$('#gift').textContent='💝';$('#reveal').hidden=false};
+$('#again').onclick=()=>fireworks(10);
+new IntersectionObserver(([e])=>{if(e.isIntersecting)fireworks(4)},{threshold:.6}).observe($('#final'));
+</script>
+</body>
+</html>
